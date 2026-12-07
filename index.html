@@ -1,0 +1,230 @@
+<html>
+    <head>
+        <title>Student Registration</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <style>
+            
+        body {
+            background-color: #f2f4f8;
+        }
+
+          .container-box {
+            background: white;
+            padding: 5px;
+            margin-top: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+    
+         .error {
+            color: red;
+            font-size: 13px;
+        }
+       </style>
+    </head>
+    <body>
+
+<div class="container">
+    <div  class="container-box">
+        <h2 class="text-center mb-4">Student Registration Form</h2>
+
+        <form id="studentForm" novalidate>
+
+            <div class="mb-3">
+                <label class="form-label">Student Name</label>
+                <input type="text" id="name" class="form-control" placeholder="enter name">
+                <span class="error" id="nameError"></span>
+            </div>
+           
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="text" id="email" class="form-control" placeholder="enter email">
+                <span class="error" id="emailError"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="text" id="phone" class="form-control" placeholder="enter phone number">
+                <span class="error" id="phoneError"></span>
+            </div>
+
+             <div class="mb-3">
+                <label class="form-label">Course</label>
+                <select id="course" class="form-select">
+                    <option value="">Select Course</option>
+                    <option value="MCA">MCA</option>
+                    <option value="MBA">MBA</option>
+                </select>
+                <span class="error" id="courseError"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+
+        </form>
+
+        <div id="successMessage" class="alert alert-success mt-3"
+             style="display:none;">
+        </div>
+    </div>
+
+   
+
+        <div class= "container-box">
+            <h3 class="text-center mb-3">Student List</h3>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Sl No</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone Number</th>
+                            <th>Course</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                        <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+        </div>
+</div>
+
+
+<script>
+
+let students = [];
+//form submit
+    document.getElementById("studentForm") .addEventListener("submit", function(event){
+    event.preventDefault();
+
+    //get form values
+
+    let name = document.getElementById("name").value.trim();
+    let email =document.getElementById("email").value.trim();
+    let phone =document.getElementById("phone").value.trim();
+    let course =document.getElementById("course").value;
+
+    let isValid =true;
+
+ // Clear previous errors
+    document.querySelectorAll(".error").forEach(function(error) {
+        error.innerHTML = "";
+    });
+
+    document.getElementById("successMessage").style.display = "none";
+
+    //name validation
+    if(name === ""){
+    document.getElementById("nameError").innerHTML ="Name is required";
+    isValid= false;
+    }
+    else if(!/^[A-Za-z ]+$/.test(name)){
+    document.getElementById("nameError").innerHTML ="Enter a valid name";
+    isValid=false;
+    }
+
+    // Email validation
+    let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (email === "") {
+        document.getElementById("emailError").innerHTML =
+            "Email is required";
+        isValid = false;
+    } else if (!emailPattern.test(email)) {
+        document.getElementById("emailError").innerHTML =
+            "Enter a valid email";
+        isValid = false;
+    }
+
+
+        // Phone validation
+    if (phone === "") {
+        document.getElementById("phoneError").innerHTML =
+            "Phone number is required";
+        isValid = false;
+    } else if (!/^[6-9][0-9]{9}$/.test(phone)) {
+        document.getElementById("phoneError").innerHTML =
+            "Enter valid 10 digit mobile number";
+        isValid = false;
+    }
+
+    // Course validation
+    if (course === "") {
+        document.getElementById("courseError").innerHTML =
+            "Please select course";
+        isValid = false;
+    }
+    // Insert student details
+    if (isValid) {
+
+        let student = {
+            name: name,
+            email: email,
+            phone: phone,
+            course: course
+            
+        };
+
+         // Add student to array
+    students.push(student);
+
+//display student details
+    displayStudents();
+
+    document.getElementById("successMessage").innerHTML =
+            "Student registered successfully!";
+
+        document.getElementById("successMessage").style.display = "block";
+
+          // Clear form
+        document.getElementById("studentForm").reset();
+    }
+
+});
+
+function displayStudents() {
+
+    let table = document.getElementById("studentTable");
+
+    table.innerHTML = "";
+
+    students.forEach(function(student, index) {
+
+        let row = `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${student.name}</td>
+                <td>${student.email}</td>
+                <td>${student.phone}</td>
+                <td>${student.course}</td>
+                <td> <button class="btn btn-danger btn-sm" onclick="deleteStudent(${index})">
+                    Delete</button></td>
+            </tr>
+        `;
+
+        table.innerHTML += row;
+
+    });
+} 
+
+
+// Delete student
+function deleteStudent(index) {
+
+    if (confirm("Are you sure you want to delete?")) {
+
+        students.splice(index, 1);
+
+        displayStudents();
+
+    }
+
+}
+
+ 
+</script>
+</body>
+</html>
